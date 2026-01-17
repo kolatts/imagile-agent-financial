@@ -52,9 +52,41 @@ Automated weekly financial reconciliation system that retrieves bank statements,
 - **Credentials**: US Bank login, Claude.ai account, Azure subscription
 - **OneDrive**: Accounting folder at `C:\Users\kolat\OneDrive - Imagile\Accounting`
 
-## Setup Instructions
+## Quick Start
 
-### 1. Clone and Configure Environment
+### Automated Setup (Recommended)
+
+Run the setup script for your platform:
+
+**Windows (PowerShell)**:
+```powershell
+.\setup.ps1
+```
+
+**Linux/macOS (Bash)**:
+```bash
+chmod +x setup.sh
+./setup.sh
+```
+
+The setup script will:
+1. Check prerequisites (Docker, .NET SDK)
+2. Create `.env` from template
+3. Generate Excel template
+4. Install Playwright browsers
+5. Build Docker images
+
+After running the setup script, edit `.env` with your credentials, then start the services:
+
+```bash
+docker-compose up -d
+```
+
+### Manual Setup Instructions
+
+If you prefer manual setup or the automated script fails:
+
+#### 1. Clone and Configure Environment
 
 ```bash
 cd C:\Code\n8n-experiment
@@ -92,7 +124,7 @@ EXCEL_FILE=expense-tracker.xlsx
 AGENT_WEBHOOK_TOKEN=your-secure-random-token-here
 ```
 
-### 2. Create Excel Template
+#### 2. Create Excel Template
 
 Run the template creation script:
 
@@ -107,7 +139,7 @@ This creates `expense-tracker.xlsx` with 4 sheets:
 - **Unmatched**: Transactions without matching invoices
 - **Summary**: Weekly/monthly statistics
 
-### 3. Install Playwright Browsers
+#### 3. Install Playwright Browsers
 
 Playwright requires Chromium browser installation:
 
@@ -119,7 +151,7 @@ dotnet restore
 pwsh bin/Debug/net8.0/playwright.ps1 install chromium
 ```
 
-### 4. Start Docker Services
+#### 4. Start Docker Services
 
 ```bash
 # Start n8n and financial-agent services
@@ -134,7 +166,7 @@ Services will be available at:
 - **Financial Agent API**: http://localhost:5000
 - **Health Check**: http://localhost:5000/api/agent/health
 
-### 5. Import n8n Workflow
+#### 5. Import n8n Workflow
 
 1. Open n8n UI at http://localhost:5678
 2. Create account (first-time setup)
@@ -231,6 +263,9 @@ C:\Code\n8n-experiment\
 ├── docker-compose.yml              # Orchestrates n8n + agent
 ├── .env                            # Environment variables (gitignored)
 ├── .env.example                    # Template for credentials
+├── .gitignore                      # Git ignore patterns
+├── setup.ps1                       # Automated setup script (Windows)
+├── setup.sh                        # Automated setup script (Linux/macOS)
 ├── README.md                       # This file
 ├── workflows/
 │   └── weekly-financial-sync.json # n8n workflow configuration
