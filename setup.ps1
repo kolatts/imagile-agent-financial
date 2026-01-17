@@ -62,13 +62,13 @@ if (Test-Path ".env") {
 Write-Host ""
 Write-Host "[3/6] Creating Excel template..." -ForegroundColor Yellow
 
-Push-Location FinancialAgent
+Push-Location ExcelTemplateCreator
 try {
     dotnet restore | Out-Null
     Write-Host "  ✓ NuGet packages restored" -ForegroundColor Green
 
     # Run the Excel template creator
-    dotnet script CreateExcelTemplate.cs
+    dotnet run
     Write-Host "  ✓ Excel template created" -ForegroundColor Green
 } catch {
     Write-Host "  ✗ Failed to create Excel template: $_" -ForegroundColor Red

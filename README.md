@@ -126,11 +126,11 @@ AGENT_WEBHOOK_TOKEN=your-secure-random-token-here
 
 #### 2. Create Excel Template
 
-Run the template creation script:
+Run the template creation console app:
 
 ```bash
-cd FinancialAgent
-dotnet script CreateExcelTemplate.cs
+cd ExcelTemplateCreator
+dotnet run
 ```
 
 This creates `expense-tracker.xlsx` with 4 sheets:
@@ -269,11 +269,13 @@ C:\Code\n8n-experiment\
 ├── README.md                       # This file
 ├── workflows/
 │   └── weekly-financial-sync.json # n8n workflow configuration
+├── ExcelTemplateCreator/
+│   ├── ExcelTemplateCreator.csproj # Console app project
+│   └── Program.cs                 # Excel template generator
 └── FinancialAgent/
     ├── FinancialAgent.csproj      # .NET project file
     ├── Program.cs                 # Application entry point
     ├── Dockerfile                 # Container build
-    ├── CreateExcelTemplate.cs     # Excel template generator
     ├── Controllers/
     │   └── AgentController.cs     # REST API endpoints
     ├── Services/

@@ -1,13 +1,18 @@
 using ClosedXML.Excel;
 
-// Script to create the expense-tracker.xlsx template
-// Run with: dotnet script CreateExcelTemplate.cs
+Console.WriteLine("Creating Excel template for Financial Agent...");
+Console.WriteLine();
 
+// Get accounting path from environment variable or use default
 var accountingPath = Environment.GetEnvironmentVariable("ACCOUNTING_FOLDER_PATH")
-    ?? @"C:\Users\kolat\OneDrive - Imagile\Accounting";
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+                    "OneDrive - Imagile", "Accounting");
 
+// Create directory if it doesn't exist
 Directory.CreateDirectory(accountingPath);
 var excelPath = Path.Combine(accountingPath, "expense-tracker.xlsx");
+
+Console.WriteLine($"Target location: {excelPath}");
 
 using var workbook = new XLWorkbook();
 
@@ -28,6 +33,8 @@ transactionsHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 // Auto-fit columns
 transactionsSheet.Columns().AdjustToContents();
 
+Console.WriteLine("  ✓ Created 'Transactions' sheet");
+
 // Sheet 2: Invoices
 var invoicesSheet = workbook.Worksheets.Add("Invoices");
 invoicesSheet.Cell("A1").Value = "Date";
@@ -42,6 +49,8 @@ invoicesHeader.Style.Fill.BackgroundColor = XLColor.LightGreen;
 invoicesHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 
 invoicesSheet.Columns().AdjustToContents();
+
+Console.WriteLine("  ✓ Created 'Invoices' sheet");
 
 // Sheet 3: Unmatched
 var unmatchedSheet = workbook.Worksheets.Add("Unmatched");
@@ -58,6 +67,8 @@ unmatchedHeader.Style.Fill.BackgroundColor = XLColor.LightCoral;
 unmatchedHeader.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
 
 unmatchedSheet.Columns().AdjustToContents();
+
+Console.WriteLine("  ✓ Created 'Unmatched' sheet");
 
 // Sheet 4: Summary
 var summarySheet = workbook.Worksheets.Add("Summary");
@@ -85,12 +96,30 @@ summarySheet.Cell("E4").Value = "$0.00";
 
 summarySheet.Columns().AdjustToContents();
 
-// Save the workbook
-workbook.SaveAs(excelPath);
+Console.WriteLine("  ✓ Created 'Summary' sheet");
 
-Console.WriteLine($"Excel template created successfully at: {excelPath}");
-Console.WriteLine("Template includes 4 sheets:");
-Console.WriteLine("  - Transactions: Bank and financial transactions");
-Console.WriteLine("  - Invoices: Invoice records from Claude.ai and Azure");
-Console.WriteLine("  - Unmatched: Transactions without matching invoices");
-Console.WriteLine("  - Summary: Weekly/monthly statistics");
+// Save the workbook
+try
+{
+    workbook.SaveAs(excelPath);
+    Console.WriteLine();
+    Console.WriteLine($"✓ Excel template created successfully!");
+    Console.WriteLine($"  Location: {excelPath}");
+    Console.WriteLine();
+    Console.WriteLine("Template includes 4 sheets:");
+    Console.WriteLine("  - Transactions: Bank and financial transactions");
+    Console.WriteLine("  - Invoices: Invoice records from Claude.ai and Azure");
+    Console.WriteLine("  - Unmatched: Transactions without matching invoices");
+    Console.WriteLine("  - Summary: Weekly/monthly statistics");
+}
+catch (Exception ex)
+{
+    Console.WriteLine();
+    Console.WriteLine($"✗ Error saving Excel file: {ex.Message}");
+    Console.WriteLine();
+    if (ex.Message.Contains("being used by another process"))
+    {
+        Console.WriteLine("The file may be open in Excel. Please close it and try again.");
+    }
+    Environment.Exit(1);
+}

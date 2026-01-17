@@ -71,12 +71,12 @@ fi
 echo ""
 echo -e "${YELLOW}[3/6] Creating Excel template...${NC}"
 
-cd FinancialAgent
+cd ExcelTemplateCreator
 dotnet restore > /dev/null 2>&1
 echo -e "${GREEN}  ✓ NuGet packages restored${NC}"
 
 # Run the Excel template creator
-if dotnet script CreateExcelTemplate.cs; then
+if dotnet run; then
     echo -e "${GREEN}  ✓ Excel template created${NC}"
 else
     echo -e "${YELLOW}  ⚠ Failed to create Excel template. You may need to create it manually.${NC}"
