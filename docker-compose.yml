@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - N8N_HOST=localhost
+      - WEBHOOK_URL=http://localhost:5678/
+      - GENERIC_TIMEZONE=America/Chicago
+      - TZ=America/Chicago
+      - N8N_METRICS=true
+      - N8N_LOG_LEVEL=info
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/home/node/.n8n/workflows
+    networks:
+      - financial-agent-network
+
+  financial-agent:
+    build:
+      context: ./FinancialAgent
+      dockerfile: Dockerfile
+    container_name: financial-agent
+    restart: unless-stopped
+    ports:
+      - "5000:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - USBANK_USERNAME=${USBANK_USERNAME}
+      - USBANK_PASSWORD=${USBANK_PASSWORD}
+      - CLAUDE_AI_EMAIL=${CLAUDE_AI_EMAIL}
+      - CLAUDE_AI_PASSWORD=${CLAUDE_AI_PASSWORD}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID}
+      - ACCOUNTING_PATH=/accounting
+      - EXCEL_FILE=expense-tracker.xlsx
+      - AGENT_WEBHOOK_TOKEN=${AGENT_WEBHOOK_TOKEN}
+    volumes:
+      - type: bind
+        source: ${ACCOUNTING_FOLDER_PATH}
+        target: /accounting
+    networks:
+      - financial-agent-network
+    # Enable display for headed browser mode (Windows)
+    environment:
+      - DISPLAY=host.docker.internal:0
+    # For Linux, you'd need X11 forwarding:
+    # volumes:
+    #   - /tmp/.X11-unix:/tmp/.X11-unix
+    # environment:
+    #   - DISPLAY=${DISPLAY}
+
+volumes:
+  n8n_data:
+    driver: local
+
+networks:
+  financial-agent-network:
+    driver: bridge

@@ -1,0 +1,69 @@
+# Environment variables and secrets
+.env
+*.env
+!.env.example
+
+# .NET build artifacts
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+*.user
+*.suo
+*.cache
+*.log
+
+# NuGet packages
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+*.sln.DotSettings.user
+
+# Playwright browsers and cache
+.playwright/
+ms-playwright/
+
+# Docker volumes and temp files
+*.log
+*.tmp
+docker-compose.override.yml
+
+# Excel files with actual data (keep template)
+*.xlsx
+!expense-tracker-template.xlsx
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# User-specific files
+*.swp
+*.swo
+*~
+
+# n8n data
+n8n_data/
+
+# Test results
+TestResults/
+*.trx
+*.coverage
+
+# Backup files
+*.bak
+*.backup
+
+# Azure credentials
+.azure/
+
+# Local development
+local-settings.json
+appsettings.Development.json
